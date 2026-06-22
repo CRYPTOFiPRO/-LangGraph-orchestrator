@@ -1,17 +1,29 @@
+import operator
 from typing import TypedDict, Annotated, List, Any
 from langgraph.graph.message import add_messages
 from langchain_core.messages import BaseMessage
 
 class AgentState(TypedDict):
     """
-    Defines the state of the orchestrator agent.
-    This acts as the memory holding the conversation history and intermediate steps.
+    Defines the state of the orchestrator agent for the Kaizen Framework.
+    Tracks the entire lifecycle of a task from C-Suite to Execution and back.
     """
-    # The 'messages' key will hold the conversation and tool calls.
-    # The `add_messages` function ensures new messages are appended, not overwritten.
     messages: Annotated[list[BaseMessage], add_messages]
     
-    # We can add custom fields here in the future if we need to track specific 
-    # tasks or founder approvals explicitly.
-    # pending_approval: bool
-    # current_task_id: str
+    # Task Tracking
+    task_description: str
+    
+    # Thinkers Layer (Strategy)
+    thinker_plan: str
+    research_notes: str
+    critic_flaws: str
+    
+    # Executors Layer (Execution & Kaizen)
+    execution_notes: str
+    kaizen_improvements: str
+    microscopic_qa_report: str
+    
+    # Point System & Routing
+    points: int
+    status: str # 'planning', 'executing', 'reviewing', 'approved', 'rejected'
+    feedback: str

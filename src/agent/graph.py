@@ -42,9 +42,17 @@ def build_graph():
     llm_with_tools = llm.bind_tools(all_tools)
     
     # --- ROUTER NODE ---
+    def get_msg_text(msg) -> str:
+        content = msg.content
+        if isinstance(content, list):
+            return " ".join([str(c.get("text", "")) for c in content if isinstance(c, dict) and "text" in c])
+        return str(content)
+
     def task_router(state: AgentState):
         messages = state.get("messages", [])
-        last_msg = messages[-1].content.lower() if messages else ""
+        if not messages:
+            return {"status": "simple"}
+        last_msg = get_msg_text(messages[-1]).lower()
         if "time" in last_msg or "hello" in last_msg or len(last_msg) < 15:
             return {"status": "simple"}
         return {"status": "complex"}
@@ -55,7 +63,7 @@ def build_graph():
 
     # --- THINKERS LAYER ---
     def lead_thinker(state: AgentState):
-        return {"task_description": state["messages"][-1].content}
+        return {"task_description": get_msg_text(state["messages"][-1])}
         
     def pro_researcher(state: AgentState):
         msg = SystemMessage(content="You are the Pro-Researcher. Find edge cases and deep research.")
